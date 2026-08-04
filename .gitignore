@@ -1,0 +1,15 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Power Automate raw exports (may contain tenant ids, emails, connection ids)
+# Keep the RAW exported packages out of the repo — commit only sanitized definitions.
+*.zip
+raw-exports/
+**/manifest.json
+**/apisMap.json
+**/connectionsMap.json
+
+# Editors
+.vscode/
+.idea/

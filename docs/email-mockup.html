@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Meeting Minutes — Email Mockup</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #edebe9;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #201f1e;
+    padding: 28px;
+  }
+  .window {
+    max-width: 1080px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.15);
+    overflow: hidden;
+  }
+  /* Outlook-like top bar */
+  .titlebar {
+    background: #0f6cbd;
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .titlebar .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .toolbar {
+    display: flex; gap: 22px;
+    padding: 10px 20px;
+    border-bottom: 1px solid #e1dfdd;
+    color: #605e5c; font-size: 13px;
+  }
+  .toolbar span { display: flex; align-items: center; gap: 6px; }
+  .subject {
+    padding: 18px 24px 6px;
+    font-size: 21px; font-weight: 700; color: #201f1e;
+  }
+  .meta {
+    padding: 0 24px 16px;
+    border-bottom: 1px solid #edebe9;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: #0f6cbd; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px; flex: 0 0 auto;
+  }
+  .meta .who { font-size: 14px; }
+  .meta .who b { color: #201f1e; }
+  .meta .who .sub { color: #605e5c; font-size: 12.5px; }
+  .meta .when { margin-left: auto; color: #605e5c; font-size: 12.5px; }
+  .body { padding: 20px 24px 28px; }
+  .lead { font-size: 14px; margin: 0 0 6px; }
+  .count { font-size: 13px; color: #7f8c8d; margin: 0 0 4px; }
+
+  table.minutes {
+    border-collapse: collapse; width: 100%;
+    font-size: 13px; margin-top: 12px;
+  }
+  table.minutes thead tr { background: #2c3e50; color: #fff; }
+  table.minutes th { padding: 8px; border: 1px solid #ddd; text-align: left; }
+  table.minutes td { padding: 8px; border: 1px solid #ddd; vertical-align: top; }
+  table.minutes tbody tr:nth-child(even) { background: #fafafa; }
+  .badge { color:#fff; padding:2px 8px; border-radius:3px; font-size:11px; white-space:nowrap; display:inline-block; }
+  .owner { background:#3498db; }
+  .overdue { background:#e74c3c; }
+  .neardue { background:#f39c12; }
+  .ontime  { background:#27ae60; }
+  .nodate  { background:#95a5a6; }
+  .footer { font-size: 11px; color:#95a5a6; margin-top: 16px; }
+  .stamp {
+    display:inline-block; margin: 0 24px 20px; padding: 4px 10px;
+    background:#f3f2f1; color:#605e5c; border-radius:4px; font-size:11px;
+  }
+</style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar"><span class="dot"></span> Outlook — Message</div>
+    <div class="toolbar">
+      <span>↩ Reply</span><span>↩ Reply all</span><span>➡ Forward</span><span>🗑 Delete</span><span>🚩 Flag</span>
+    </div>
+
+    <div class="subject">Weekly Meeting Minutes — WK32</div>
+    <div class="meta">
+      <div class="avatar">PA</div>
+      <div class="who">
+        <b>Power Automate</b> &lt;flows@example.com&gt;<br>
+        <span class="sub">To: weekly-team@example.com</span>
+      </div>
+      <div class="when">Mon 04/08/2026 08:00</div>
+    </div>
+
+    <div class="body">
+      <p class="lead">Hi! Here are this week's meeting minutes.</p>
+      <p class="count">Total open items: 6</p>
+
+      <table class="minutes">
+        <thead>
+          <tr>
+            <th style="width:13%;">Title</th>
+            <th style="width:9%;">Category</th>
+            <th style="width:9%;">Market</th>
+            <th style="width:10%;">SKU</th>
+            <th style="width:19%;">Problem</th>
+            <th style="width:20%;">Next Steps</th>
+            <th style="width:9%;">Owner</th>
+            <th style="width:11%;">Deadline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Label artwork approval</td>
+            <td>Packaging</td>
+            <td>Market A</td>
+            <td>SKU-10482</td>
+            <td>New regulatory label pending sign-off from local affairs.</td>
+            <td>Send final proof for approval and confirm print window.</td>
+            <td><span class="badge owner">Stakeholder 1</span></td>
+            <td>28/07/2026<br><span class="badge overdue">Overdue</span></td>
+          </tr>
+          <tr>
+            <td>Distributor onboarding</td>
+            <td>Commercial</td>
+            <td>Market B</td>
+            <td>SKU-20915</td>
+            <td>Contract signed; master data not yet created in the system.</td>
+            <td>Open the item request and load pricing conditions.</td>
+            <td><span class="badge owner">Stakeholder 2</span></td>
+            <td>07/08/2026<br><span class="badge neardue">Near Due</span></td>
+          </tr>
+          <tr>
+            <td>Promo mechanics review</td>
+            <td>Marketing</td>
+            <td>Market A</td>
+            <td>SKU-33127</td>
+            <td>Q3 promo needs margin validation before launch.</td>
+            <td>Finance to confirm P&amp;L impact and lock discount tier.</td>
+            <td><span class="badge owner">Stakeholder 3</span></td>
+            <td>22/08/2026<br><span class="badge ontime">On Time</span></td>
+          </tr>
+          <tr>
+            <td>Stock reconciliation</td>
+            <td>Supply</td>
+            <td>Market C</td>
+            <td>SKU-40560</td>
+            <td>Warehouse count vs. system shows a variance of 3%.</td>
+            <td>Run cycle count and adjust inventory records.</td>
+            <td><span class="badge owner">Stakeholder 1</span></td>
+            <td>11/08/2026<br><span class="badge neardue">Near Due</span></td>
+          </tr>
+          <tr>
+            <td>New flavor listing</td>
+            <td>Portfolio</td>
+            <td>Market B</td>
+            <td>SKU-51203</td>
+            <td>Awaiting category manager decision on shelf placement.</td>
+            <td>Schedule alignment call and prepare planogram options.</td>
+            <td><span class="badge owner">Stakeholder 2</span></td>
+            <td>—<br><span class="badge nodate">No date</span></td>
+          </tr>
+          <tr>
+            <td>Price update rollout</td>
+            <td>Commercial</td>
+            <td>Market C</td>
+            <td>SKU-60874</td>
+            <td>New list price effective next cycle; POS not updated.</td>
+            <td>Coordinate with IT to push the price file to all POS.</td>
+            <td><span class="badge owner">Stakeholder 3</span></td>
+            <td>05/09/2026<br><span class="badge ontime">On Time</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="footer">Automatically generated by Power Automate — 04/08/2026 08:00</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,172 @@
+{
+  "comment": "Sanitized sample of the Power Automate workflow definition. All tenant-specific values (SharePoint site, list id, e-mail addresses, connection ids) are replaced with <PLACEHOLDERS>. Paste into the Power Automate code view and wire your own connections to reuse it.",
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$authentication": { "defaultValue": {}, "type": "SecureObject" },
+    "$connections": { "defaultValue": {}, "type": "Object" }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Button",
+      "inputs": { "schema": { "type": "object", "properties": {}, "required": [] } }
+    }
+  },
+  "actions": {
+    "Get_items": {
+      "runAfter": {},
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "https://<YOUR_TENANT>-my.sharepoint.com/personal/<YOUR_USER>",
+          "table": "<YOUR_SHAREPOINT_LIST_ID>",
+          "$filter": "Status eq 'Open' or Status eq 'In progress'",
+          "$top": 5000
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+          "connectionName": "shared_sharepointonline",
+          "operationId": "GetItems"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Initialize_flatItems": {
+      "runAfter": { "Get_items": ["Succeeded"] },
+      "type": "InitializeVariable",
+      "inputs": { "variables": [{ "name": "flatItems", "type": "array" }] }
+    },
+    "Initialize_htmlBody": {
+      "runAfter": { "Initialize_flatItems": ["Succeeded"] },
+      "type": "InitializeVariable",
+      "inputs": { "variables": [{ "name": "htmlBody", "type": "string" }] }
+    },
+    "Loop_Items": {
+      "foreach": "@outputs('Get_items')?['body/value']",
+      "actions": {
+        "Select_Mercados": {
+          "type": "Select",
+          "inputs": {
+            "from": "@if(empty(items('Loop_Items')?['Mercado']), createArray(), items('Loop_Items')?['Mercado'])",
+            "select": "@item()?['Value']"
+          }
+        },
+        "Select_Call": {
+          "runAfter": { "Select_Mercados": ["Succeeded"] },
+          "type": "Select",
+          "inputs": {
+            "from": "@if(empty(items('Loop_Items')?['Call']), createArray(), items('Loop_Items')?['Call'])",
+            "select": "@item()?['Value']"
+          }
+        },
+        "Select_Responsable": {
+          "runAfter": { "Select_Call": ["Succeeded"] },
+          "type": "Select",
+          "inputs": {
+            "from": "@if(empty(items('Loop_Items')?['Responsable']), createArray(), items('Loop_Items')?['Responsable'])",
+            "select": "@item()?['Value']"
+          }
+        },
+        "Select_Category": {
+          "runAfter": { "Select_Responsable": ["Succeeded"] },
+          "type": "Select",
+          "inputs": {
+            "from": "@if(empty(items('Loop_Items')?['Category']), createArray(), items('Loop_Items')?['Category'])",
+            "select": "@item()?['Value']"
+          }
+        },
+        "Condition_Filtros": {
+          "runAfter": { "Select_Category": ["Succeeded"] },
+          "type": "If",
+          "expression": {
+            "and": [
+              { "greater": ["@length(intersection(createArray('Market A','Market B','Market C'), body('Select_Mercados')))", 0] },
+              { "contains": ["@body('Select_Call')", "Weekly Sync"] },
+              { "greater": ["@length(intersection(createArray('Stakeholder 1','Stakeholder 2','Stakeholder 3'), body('Select_Responsable')))", 0] },
+              { "equals": ["@toLower(coalesce(items('Loop_Items')?['Owner']?['Email'], ''))", "your.name@example.com"] }
+            ]
+          },
+          "actions": {
+            "Append_flatItem": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "flatItems",
+                "value": {
+                  "Title": "@{items('Loop_Items')?['Title']}",
+                  "Category": "@{join(body('Select_Category'), ', ')}",
+                  "Mercado": "@{join(intersection(createArray('Market A','Market B','Market C'), body('Select_Mercados')), ', ')}",
+                  "SKU": "@{replace(coalesce(items('Loop_Items')?['SKU'], ''), decodeUriComponent('%0A'), '<br>')}",
+                  "Asunto": "@{replace(coalesce(items('Loop_Items')?['Asunto'], ''), decodeUriComponent('%0A'), '<br>')}",
+                  "Respuesta": "@{coalesce(items('Loop_Items')?['Respuesta'], '')}",
+                  "Responsable": "@{join(intersection(createArray('Stakeholder 1','Stakeholder 2','Stakeholder 3'), body('Select_Responsable')), ', ')}",
+                  "Deadline": "@{if(empty(items('Loop_Items')?['Deadline']), '', formatDateTime(items('Loop_Items')?['Deadline'],'dd/MM/yyyy'))}",
+                  "EstadoDeadline": "@{if(empty(items('Loop_Items')?['Deadline']), 'No date', if(less(ticks(items('Loop_Items')?['Deadline']), ticks(utcNow())), 'Overdue', if(lessOrEquals(sub(ticks(items('Loop_Items')?['Deadline']), ticks(utcNow())), 6048000000000), 'Near Due', 'On Time')))}"
+                }
+              }
+            }
+          },
+          "else": { "actions": {} }
+        }
+      },
+      "runAfter": { "Initialize_htmlBody": ["Succeeded"] },
+      "type": "Foreach"
+    },
+    "Build_TableHeader": {
+      "runAfter": { "Loop_Items": ["Succeeded"] },
+      "type": "AppendToStringVariable",
+      "inputs": {
+        "name": "htmlBody",
+        "value": "<table style=\"border-collapse:collapse;width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:13px;margin-top:12px;\"><thead><tr style=\"background:#2c3e50;color:white;\"><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Title</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Category</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Market</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">SKU</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Problem</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Next Steps</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Owner</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Deadline</th></tr></thead><tbody>"
+      }
+    },
+    "Loop_Filas": {
+      "foreach": "@variables('flatItems')",
+      "actions": {
+        "Append_Fila": {
+          "type": "AppendToStringVariable",
+          "inputs": {
+            "name": "htmlBody",
+            "value": "<tr><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Title']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Category']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Mercado']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['SKU']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Asunto']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Respuesta']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Responsable']}</td><td style=\"padding:8px;border:1px solid #ddd;vertical-align:top;\">@{items('Loop_Filas')?['Deadline']}<br><span style=\"background:@{if(equals(items('Loop_Filas')?['EstadoDeadline'],'Overdue'),'#e74c3c',if(equals(items('Loop_Filas')?['EstadoDeadline'],'Near Due'),'#f39c12',if(equals(items('Loop_Filas')?['EstadoDeadline'],'On Time'),'#27ae60','#95a5a6')))};color:white;padding:2px 8px;border-radius:3px;font-size:11px;\">@{items('Loop_Filas')?['EstadoDeadline']}</span></td></tr>"
+          }
+        }
+      },
+      "runAfter": { "Build_TableHeader": ["Succeeded"] },
+      "type": "Foreach"
+    },
+    "Build_TableClose": {
+      "runAfter": { "Loop_Filas": ["Succeeded"] },
+      "type": "AppendToStringVariable",
+      "inputs": { "name": "htmlBody", "value": "</tbody></table>" }
+    },
+    "Compose_ISOWeek": {
+      "runAfter": { "Build_TableClose": ["Succeeded"] },
+      "type": "Compose",
+      "inputs": "@div(sub(dayOfYear(addDays(convertFromUtc(utcNow(),'Central Standard Time (Mexico)'), sub(4, if(equals(dayOfWeek(convertFromUtc(utcNow(),'Central Standard Time (Mexico)')),0),7,dayOfWeek(convertFromUtc(utcNow(),'Central Standard Time (Mexico)')))))),1),7)"
+    },
+    "Compose_ISOWeekFinal": {
+      "runAfter": { "Compose_ISOWeek": ["Succeeded"] },
+      "type": "Compose",
+      "inputs": "@add(outputs('Compose_ISOWeek'), 1)"
+    },
+    "Send_an_email_V2": {
+      "runAfter": { "Compose_ISOWeekFinal": ["Succeeded"] },
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "emailMessage/To": "dl-your-team@example.com",
+          "emailMessage/Subject": "Weekly Meeting Minutes - WK@{outputs('Compose_ISOWeekFinal')}",
+          "emailMessage/Body": "<p style=\"font-family:Segoe UI,Arial,sans-serif;font-size:14px;\">Hi! Here are this week's meeting minutes.</p><p style=\"font-family:Segoe UI,Arial,sans-serif;font-size:13px;color:#7f8c8d;\">Total open items: @{length(variables('flatItems'))}</p>@{variables('htmlBody')}<br><p style=\"font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#95a5a6;\">Automatically generated by Power Automate — @{formatDateTime(convertFromUtc(utcNow(),'Central Standard Time (Mexico)'),'dd/MM/yyyy HH:mm')}</p>",
+          "emailMessage/Importance": "Normal"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+          "connectionName": "shared_office365",
+          "operationId": "SendEmailV2"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    }
+  },
+  "outputs": {}
+}
